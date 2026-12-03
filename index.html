@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kirby Chores</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kirby Chores">
+<meta name="application-name" content="Kirby Chores">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a24;--mute:#6b766f;--line:#e4e0d6;--ok:#2f8f5b;--okbg:#e3f3ea;--accent:#c4622d;--pend:#fbeee5}
+@media (prefers-color-scheme:dark){:root{--bg:#161a18;--card:#212724;--ink:#eef2ee;--mute:#98a39c;--line:#333b37;--ok:#58c58a;--okbg:#1d3a2b;--accent:#ef9565;--pend:#3a2a20}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 90px}
+.demo{background:var(--pend);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+h1{font-size:22px;margin:0}
+.gear{background:none;border:0;font-size:22px;color:var(--mute);padding:6px}
+.datebar{display:flex;align-items:center;gap:8px;margin:10px 0 14px}
+.datebar button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;width:46px;height:46px;font-size:20px}
+.datebar .mid{flex:1;text-align:center}
+.datebar .d{font-weight:700;font-size:18px}
+.datebar .t{font-size:13px;color:var(--mute)}
+.today{display:block;margin:-6px auto 12px;background:none;border:0;color:var(--accent);font-size:14px;font-weight:600}
+.progress{font-size:14px;color:var(--mute);margin:0 2px 8px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.row.done{background:var(--okbg);border-color:transparent}
+.chk{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid var(--line);background:var(--card);color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center}
+.done .chk{background:var(--ok);border-color:var(--ok)}
+.info{flex:1;min-width:0}
+.name{font-weight:650}
+.done .name{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.75}
+.meta{font-size:13px;color:var(--mute);margin-top:2px}
+.owner{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.owner.none{color:var(--mute);font-weight:500}
+.owner .o{color:var(--accent)}
+.sec{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 2px 8px}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:17px;margin:0 0 4px}
+.sheet p{margin:0 0 12px;font-size:13px;color:var(--mute)}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:14px;font-size:17px;margin-bottom:8px}
+.opt.sel{border-color:var(--ok);background:var(--okbg);font-weight:700}
+.opt.sub{color:var(--mute);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:16px}
+input[type=text]{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:12px;text-align:center}
+.days select{width:100%;font-size:11px;padding:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:650}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.danger{background:none;color:#c0392b;border:1px solid var(--line)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.me{font-size:13px;color:var(--mute);margin:14px 2px;text-align:center}
+.me button{background:none;border:0;color:var(--accent);font-weight:650;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="sheet"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,onSnapshot,setDoc,updateDoc,deleteField,FieldPath} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyB8Df5Utq6D8XLleHCIxRFjBYwr21kocrk",authDomain:"kirby-chores.firebaseapp.com",projectId:"kirby-chores",storageBucket:"kirby-chores.firebasestorage.app",messagingSenderId:"197561743822",appId:"1:197561743822:web:b2dae2b54412fb3343139f"};
+const fapp=initializeApp(firebaseConfig), db=getFirestore(fapp), auth=getAuth(fapp), ref=doc(db,"boards","kirby");
+const FAMILY_EMAIL="family@kirby-chores.app";
+var ME="choreboard-me", meMem="";
+function getMe(){try{return localStorage.getItem(ME)||""}catch(e){return meMem}}
+function setMe(n){meMem=n;try{localStorage.setItem(ME,n)}catch(e){}}
+function uid(){return "c"+Math.random().toString(36).slice(2,8)}
+var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]})}
+function fmtTime(t){var d=new Date(t);var h=d.getHours(),m=("0"+d.getMinutes()).slice(-2);return ((h%12)||12)+":"+m+(h<12?" AM":" PM")}
+function defaults(){
+  var t=iso(new Date());
+  return {people:["Paul","Spouse","Kid 2","Kid 3"],chores:[
+    {id:"c1",name:"Let dogs out",when:"Morning",every:1,start:t,week:["Paul","Spouse","Kid 2","Kid 3","Paul","Spouse","Kid 2"]},
+    {id:"c2",name:"Feed dogs",when:"Morning",every:1,start:t,week:["Spouse","Paul","Kid 3","Kid 2","Spouse","Paul","Kid 3"]},
+    {id:"c3",name:"Give dogs a toothbrush",when:"Morning",every:1,start:t,week:["Kid 3","Kid 2","Spouse","Paul","Kid 3","Kid 2","Spouse"]},
+    {id:"c4",name:"Clean dog water bowl",when:"Evening",every:3,start:t,week:["Kid 2","Kid 3","Paul","Spouse","Kid 2","Kid 3","Paul"]}]};
+}
+var S={people:[],chores:[],overrides:{},done:{}}, ready=false, rendered=false, status="Connecting...", bad=false;
+var view="board", cur=iso(new Date()), authState="wait", unsub=null;
+function fail(e){bad=true;status="Problem: "+(e&&e.code?e.code:e);render()}
+function startListen(){unsub=onSnapshot(ref,function(snap){
+  if(!snap.exists()&&snap.metadata.fromCache)return;
+  var d=snap.exists()?snap.data():null;
+  if(!d||!d.config){setDoc(ref,{config:JSON.stringify(defaults()),overrides:{},done:{}},{merge:true}).catch(fail);return}
+  var cfg=JSON.parse(d.config);S.people=cfg.people;S.chores=cfg.chores;S.overrides=d.overrides||{};S.done=d.done||{};
+  ready=true;bad=false;status=snap.metadata.fromCache?"Offline, will sync":"Live";
+  if(view==="board"||!rendered)render();else{var s=document.getElementById("stat");if(s)s.textContent=status}
+},fail)}
+onAuthStateChanged(auth,function(u){
+  if(u){authState="in";if(!unsub)startListen()}
+  else{authState="out";if(unsub){unsub();unsub=null}ready=false;rendered=false;view="board";S={people:[],chores:[],overrides:{},done:{}};render()}
+});
+function loginScreen(msg){
+  app.innerHTML='<div class="top"><h1>Kirby Chores</h1></div><div class="card"><h3>Family password</h3><input type="password" id="pw" placeholder="Password" autocomplete="current-password"><div class="actions"><button class="btn" id="go">Open board</button></div><div class="meta" id="lmsg" style="margin-top:10px">'+esc(msg||"")+'</div></div>';
+  function go(){var v=q("pw").value;if(!v)return;q("lmsg").textContent="Checking...";signInWithEmailAndPassword(auth,FAMILY_EMAIL,v).catch(function(e){q("lmsg").textContent=(e&&(e.code==="auth/invalid-credential"||e.code==="auth/wrong-password"||e.code==="auth/user-not-found"))?"That password did not work.":"Could not sign in ("+(e&&e.code||e)+")"})}
+  q("go").onclick=go;q("pw").onkeydown=function(e){if(e.key==="Enter")go()};
+}
+function wField(m,k,v){updateDoc(ref,new FieldPath(m,k),v).catch(fail)}
+function saveConfig(){updateDoc(ref,{config:JSON.stringify({people:S.people,chores:S.chores})}).catch(fail)}
+function saveAll(){updateDoc(ref,{config:JSON.stringify({people:S.people,chores:S.chores}),overrides:S.overrides,done:S.done}).catch(fail)}
+function ownerOf(date,c){var k=date+"_"+c.id;if(S.overrides[k]!==undefined)return S.overrides[k];return c.week[parse(date).getDay()]||""}
+function dayNum(d){var x=parse(d);return Math.round(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/864e5)}
+function occursOn(c,date){var n=c.every||1;if(n<2)return true;var diff=dayNum(date)-dayNum(c.start||date);return ((diff%n)+n)%n===0}
+function whenRank(w){return w==="Morning"?0:(w==="Evening"?2:1)}
+function choreOpts(c,ci){
+  var h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><select data-cwhen="'+ci+'" aria-label="Time of day">';
+  ["Morning","Evening",""].forEach(function(w){h+='<option value="'+w+'"'+((c.when||"")===w?" selected":"")+'>'+(w||"Anytime")+'</option>'});
+  h+='</select><select data-cevery="'+ci+'" aria-label="Repeats">';
+  [1,2,3,4,5,6,7].forEach(function(n){h+='<option value="'+n+'"'+((c.every||1)===n?" selected":"")+'>'+(n===1?"Every day":"Every "+n+" days")+'</option>'});
+  h+='</select>';
+  if((c.every||1)>1)h+='<label style="font-size:13px;color:var(--mute)">Starting <input type="date" data-cstart="'+ci+'" value="'+esc(c.start||"")+'" style="font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></label>';
+  return h+'</div>';
+}
+var app=document.getElementById("app"), sheet=document.getElementById("sheet");
+function q(id){return document.getElementById(id)}
+function shift(n){var d=parse(cur);d.setDate(d.getDate()+n);cur=iso(d);render()}
+function render(){
+  if(authState==="out"){loginScreen();return}
+  if(!ready){app.innerHTML='<div class="'+(bad?"demo":"empty")+'">'+esc(bad?status+". Check that the database rules were published.":"Connecting to the family board...")+'</div>';return}
+  rendered=true;view==="board"?renderBoard():renderSettings();
+}
+function renderBoard(){
+  var d=parse(cur), today=iso(new Date()), isToday=cur===today;
+  var rel=isToday?"Today":(cur===iso(new Date(Date.now()+864e5))?"Tomorrow":(cur===iso(new Date(Date.now()-864e5))?"Yesterday":""));
+  var vis=S.chores.filter(function(c){return occursOn(c,cur)});
+  var done=vis.filter(function(c){return S.done[cur+"_"+c.id]}).length;
+  var h='<div class="top"><h1>Kirby Chores</h1><button class="gear" id="gear" aria-label="Settings">&#9881;</button></div>';
+  h+='<div class="datebar"><button id="prev" aria-label="Previous day">&#8249;</button><div class="mid"><div class="d">'+DN[d.getDay()]+", "+d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+'</div><div class="t">'+(rel||"&nbsp;")+'</div></div><button id="next" aria-label="Next day">&#8250;</button></div>';
+  if(!isToday)h+='<button class="today" id="gotoday">Jump to today</button>';
+  h+='<div class="progress">'+done+" of "+vis.length+' done &middot; <span id="stat">'+esc(status)+'</span></div>';
+  if(!vis.length)h+='<div class="empty">Nothing scheduled for this day.</div>';
+  var lastW=null;
+  vis.slice().sort(function(a,b){return whenRank(a.when)-whenRank(b.when)}).forEach(function(c){
+    if(c.when!==lastW){lastW=c.when;if(c.when)h+='<div class="sec">'+esc(c.when)+'</div>'}
+    var rec=S.done[cur+"_"+c.id], o=ownerOf(cur,c);
+    var meta=rec?("Done by "+esc(rec.by||"someone")+" at "+fmtTime(rec.at)):("Not done yet"+(c.every>1?" · every "+c.every+" days":""));
+    h+='<div class="row'+(rec?" done":"")+'"><button class="chk" data-t="'+c.id+'" aria-label="Toggle '+esc(c.name)+'">'+(rec?"&#10003;":"")+'</button><div class="info"><div class="name">'+esc(c.name)+'</div><div class="meta">'+meta+'</div></div><button class="owner'+(o?"":" none")+'" data-o="'+c.id+'">'+(o?esc(o):"Unassigned")+'</button></div>';
+  });
+  var me=getMe();
+  h+='<div class="me">Checking things off as <b>'+(me?esc(me):"nobody yet")+'</b> <button id="who">Change</button></div>';
+  app.innerHTML=h;
+  q("gear").onclick=function(){view="settings";render()};
+  q("prev").onclick=function(){shift(-1)};
+  q("next").onclick=function(){shift(1)};
+  if(q("gotoday"))q("gotoday").onclick=function(){cur=iso(new Date());render()};
+  q("who").onclick=function(){pickMe()};
+  [].forEach.call(app.querySelectorAll("[data-t]"),function(b){b.onclick=function(){toggle(b.getAttribute("data-t"))}});
+  [].forEach.call(app.querySelectorAll("[data-o]"),function(b){b.onclick=function(){pickOwner(b.getAttribute("data-o"))}});
+}
+function toggle(id){
+  var k=cur+"_"+id;
+  if(S.done[k]){delete S.done[k];wField("done",k,deleteField());render();return}
+  if(!getMe()){pickMe(function(){doMark(k)});return}
+  doMark(k)
+}
+function doMark(k){var v={by:getMe(),at:Date.now()};S.done[k]=v;wField("done",k,v);render()}
+function openSheet(html,bind){sheet.innerHTML='<div class="sheetbg" id="bg"><div class="sheet">'+html+'</div></div>';q("bg").onclick=function(e){if(e.target.id==="bg")closeSheet()};bind&&bind()}
+function closeSheet(){sheet.innerHTML=""}
+function pickMe(after){
+  var h='<h2>Who are you?</h2><p>Used to show who checked things off.</p>';
+  S.people.forEach(function(p,i){h+='<button class="opt'+(getMe()===p?" sel":"")+'" data-p="'+i+'">'+esc(p)+'</button>'});
+  openSheet(h,function(){[].forEach.call(sheet.querySelectorAll("[data-p]"),function(b){b.onclick=function(){setMe(S.people[+b.getAttribute("data-p")]);closeSheet();typeof after==="function"?after():render()}})});
+}
+function pickOwner(id){
+  var c=S.chores.filter(function(x){return x.id===id})[0], k=cur+"_"+id, cu=ownerOf(cur,c);
+  var def=c.week[parse(cur).getDay()]||"";
+  var h='<h2>Who has "'+esc(c.name)+'"?</h2><p>This changes only '+esc(parse(cur).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"}))+'. The usual owner on '+DN[parse(cur).getDay()]+'s is '+(def?esc(def):"nobody")+'.</p>';
+  S.people.forEach(function(p,i){h+='<button class="opt'+(cu===p?" sel":"")+'" data-p="'+i+'">'+esc(p)+'</button>'});
+  h+='<button class="opt sub" data-reset="1">Back to the usual owner</button>';
+  openSheet(h,function(){
+    [].forEach.call(sheet.querySelectorAll("[data-p]"),function(b){b.onclick=function(){var v=S.people[+b.getAttribute("data-p")];S.overrides[k]=v;wField("overrides",k,v);closeSheet();render()}});
+    sheet.querySelector("[data-reset]").onclick=function(){delete S.overrides[k];wField("overrides",k,deleteField());closeSheet();render()};
+  });
+}
+function renderSettings(){
+  var h='<div class="top"><h1>Settings</h1><button class="btn ghost" id="back">Done</button></div>';
+  h+='<div class="card"><h3>Family members</h3>';
+  S.people.forEach(function(p,i){h+='<input type="text" data-pi="'+i+'" value="'+esc(p)+'" aria-label="Person '+(i+1)+'">'});
+  h+='<div class="actions"><button class="btn ghost" id="addp">Add person</button></div></div>';
+  S.chores.forEach(function(c,ci){
+    h+='<div class="card"><h3>Chore</h3><input type="text" data-cn="'+ci+'" value="'+esc(c.name)+'">'+choreOpts(c,ci)+'<div style="font-size:13px;color:var(--mute);margin-bottom:6px">Usual owner by weekday</div><div class="days">';
+    for(var d=0;d<7;d++){
+      h+='<div>'+DN[d]+'<select data-cw="'+ci+'" data-d="'+d+'"><option value="">none</option>';
+      S.people.forEach(function(p){h+='<option'+(c.week[d]===p?" selected":"")+'>'+esc(p)+'</option>'});
+      h+='</select></div>';
+    }
+    h+='</div><div class="actions"><button class="btn danger" data-del="'+ci+'">Remove chore</button></div></div>';
+  });
+  h+='<div class="card"><h3>Lock</h3><div class="actions"><button class="btn ghost" id="lock">Sign out on this phone</button></div></div><div class="card"><h3>Add a chore</h3><input type="text" id="newc" placeholder="e.g. Wash dishes"><div class="actions"><button class="btn" id="addc">Add chore</button></div></div>';
+  app.innerHTML=h;
+  q("back").onclick=function(){view="board";render()};
+  [].forEach.call(app.querySelectorAll("[data-pi]"),function(i){i.onchange=function(){var idx=+i.getAttribute("data-pi"),old=S.people[idx],nv=i.value.trim()||old;S.people[idx]=nv;
+    S.chores.forEach(function(c){c.week=c.week.map(function(w){return w===old?nv:w})});
+    Object.keys(S.overrides).forEach(function(k){if(S.overrides[k]===old)S.overrides[k]=nv});
+    if(getMe()===old)setMe(nv);saveAll();render()}});
+  q("lock").onclick=function(){signOut(auth)};
+  q("addp").onclick=function(){S.people.push("Person "+(S.people.length+1));saveConfig();render()};
+  [].forEach.call(app.querySelectorAll("[data-cn]"),function(i){i.onchange=function(){S.chores[+i.getAttribute("data-cn")].name=i.value.trim()||"Chore";saveConfig()}});
+  [].forEach.call(app.querySelectorAll("[data-cw]"),function(s){s.onchange=function(){S.chores[+s.getAttribute("data-cw")].week[+s.getAttribute("data-d")]=s.value;saveConfig()}});
+  [].forEach.call(app.querySelectorAll("[data-cwhen]"),function(s){s.onchange=function(){S.chores[+s.getAttribute("data-cwhen")].when=s.value;saveConfig()}});
+  [].forEach.call(app.querySelectorAll("[data-cevery]"),function(s){s.onchange=function(){var c=S.chores[+s.getAttribute("data-cevery")];c.every=+s.value;if(!c.start)c.start=iso(new Date());saveConfig();render()}});
+  [].forEach.call(app.querySelectorAll("[data-cstart]"),function(s){s.onchange=function(){if(s.value){S.chores[+s.getAttribute("data-cstart")].start=s.value;saveConfig()}}});
+  [].forEach.call(app.querySelectorAll("[data-del]"),function(b){b.onclick=function(){
+    var i=+b.getAttribute("data-del");
+    openSheet('<h2>Remove "'+esc(S.chores[i].name)+'"?</h2><p>Its history on past days goes away too.</p><button class="opt" id="yes">Yes, remove it</button><button class="opt sub" id="no">Cancel</button>',function(){
+      q("no").onclick=closeSheet;q("yes").onclick=function(){var id=S.chores[i].id;S.chores.splice(i,1);
+        [S.done,S.overrides].forEach(function(m){Object.keys(m).forEach(function(k){if(k.slice(k.indexOf("_")+1)===id)delete m[k]})});
+        saveAll();closeSheet();render()}})}});
+  q("addc").onclick=function(){var v=q("newc").value.trim();if(!v)return;S.chores.push({id:uid(),name:v,when:"Morning",every:1,start:iso(new Date()),week:["","","","","","",""]});saveConfig();render()};
+}
+render();
+</script>
+</body>
+</html>
