@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kirby Chores</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
@@ -13,11 +13,11 @@
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a24;--mute:#6b766f;--line:#e4e0d6;--ok:#2f8f5b;--okbg:#e3f3ea;--accent:#c4622d;--pend:#fbeee5}
 @media (prefers-color-scheme:dark){:root{--bg:#161a18;--card:#212724;--ink:#eef2ee;--mute:#98a39c;--line:#333b37;--ok:#58c58a;--okbg:#1d3a2b;--accent:#ef9565;--pend:#3a2a20}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .wrap{max-width:520px;margin:0 auto;padding:14px 14px 90px}
 .demo{background:var(--pend);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-h1{font-size:22px;margin:0}
+h1{font-size:20px;margin:0}
 .gear{background:none;border:0;font-size:22px;color:var(--mute);padding:6px}
 .datebar{display:flex;align-items:center;gap:8px;margin:10px 0 14px}
 .datebar button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;width:46px;height:46px;font-size:20px}
@@ -26,9 +26,9 @@ h1{font-size:22px;margin:0}
 .datebar .t{font-size:13px;color:var(--mute)}
 .today{display:block;margin:-6px auto 12px;background:none;border:0;color:var(--accent);font-size:14px;font-weight:600}
 .progress{font-size:14px;color:var(--mute);margin:0 2px 8px}
-.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
 .row.done{background:var(--okbg);border-color:transparent}
-.chk{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid var(--line);background:var(--card);color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center}
+.chk{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid var(--line);background:var(--card);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center}
 .done .chk{background:var(--ok);border-color:var(--ok)}
 .info{flex:1;min-width:0}
 .name{font-weight:650}
@@ -48,7 +48,7 @@ h1{font-size:22px;margin:0}
 .opt.sub{color:var(--mute);font-size:15px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .card h3{margin:0 0 8px;font-size:16px}
-input[type=text]{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
+input[type=text],input[type=password]{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:12px;text-align:center}
 .days select{width:100%;font-size:11px;padding:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .btn{background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:650}
@@ -64,10 +64,11 @@ input[type=text]{width:100%;font:inherit;padding:11px;border-radius:10px;border:
 <div id="sheet"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getAuth,setPersistence,browserLocalPersistence,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,doc,onSnapshot,setDoc,updateDoc,deleteField,FieldPath} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyB8Df5Utq6D8XLleHCIxRFjBYwr21kocrk",authDomain:"kirby-chores.firebaseapp.com",projectId:"kirby-chores",storageBucket:"kirby-chores.firebasestorage.app",messagingSenderId:"197561743822",appId:"1:197561743822:web:b2dae2b54412fb3343139f"};
 const fapp=initializeApp(firebaseConfig), db=getFirestore(fapp), auth=getAuth(fapp), ref=doc(db,"boards","kirby");
+setPersistence(auth,browserLocalPersistence).catch(function(){});
 const FAMILY_EMAIL="family@kirby-chores.app";
 var ME="choreboard-me", meMem="";
 function getMe(){try{return localStorage.getItem(ME)||""}catch(e){return meMem}}
@@ -102,7 +103,7 @@ onAuthStateChanged(auth,function(u){
   else{authState="out";if(unsub){unsub();unsub=null}ready=false;rendered=false;view="board";S={people:[],chores:[],overrides:{},done:{}};render()}
 });
 function loginScreen(msg){
-  app.innerHTML='<div class="top"><h1>Kirby Chores</h1></div><div class="card"><h3>Family password</h3><input type="password" id="pw" placeholder="Password" autocomplete="current-password"><div class="actions"><button class="btn" id="go">Open board</button></div><div class="meta" id="lmsg" style="margin-top:10px">'+esc(msg||"")+'</div></div>';
+  app.innerHTML='<div class="top"><h1>Kirby Chores</h1></div><div class="card"><h3>Family password</h3><input type="text" name="username" value="'+FAMILY_EMAIL+'" autocomplete="username" style="position:absolute;opacity:0;height:0;width:0;margin:0;padding:0;border:0;pointer-events:none" tabindex="-1"><input type="password" id="pw" name="password" placeholder="Password" autocomplete="current-password"><div class="actions"><button class="btn" id="go">Open board</button></div><div class="meta" id="lmsg" style="margin-top:10px">'+esc(msg||"")+'</div></div>';
   function go(){var v=q("pw").value;if(!v)return;q("lmsg").textContent="Checking...";signInWithEmailAndPassword(auth,FAMILY_EMAIL,v).catch(function(e){q("lmsg").textContent=(e&&(e.code==="auth/invalid-credential"||e.code==="auth/wrong-password"||e.code==="auth/user-not-found"))?"That password did not work.":"Could not sign in ("+(e&&e.code||e)+")"})}
   q("go").onclick=go;q("pw").onkeydown=function(e){if(e.key==="Enter")go()};
 }
